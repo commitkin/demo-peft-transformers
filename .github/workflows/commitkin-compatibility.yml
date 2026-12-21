@@ -27,7 +27,7 @@ jobs:
       COMMITKIN_PYTHON_PREPARED: "true"
       COMMITKIN_PYTHON_POSTGRES: ""
       COMMITKIN_PYTHON_SETUP: "python -m pip install --no-deps --no-build-isolation -e . && python ci/probe.py"
-      COMMITKIN_PYTHON_BUILD_SETUP: "mv pyproject.upstream pyproject.toml"
+      COMMITKIN_PYTHON_BUILD_SETUP: "python prepare.py"
       COMMITKIN_PHP_IMAGE: composer:2.11.4@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646
       COMMITKIN_PHP_PREPARED: "false"
       COMMITKIN_PHP_POSTGRES: ""
