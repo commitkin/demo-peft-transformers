@@ -1,0 +1,78 @@
+Transformers #50585 and PEFT | Independent local control
+Both cases passed after reverting only the OPTForCausalLM.forward input rename.
+The control accepts past_key_values and forwards it as cache internally.
+The exact diff is in control.patch. Only modeling_opt.py and wheel RECORD changed.
+PEFT tests, conftest, warning filters, model files and the dependency lock stayed fixed.
+PEFT #4165 selects cache starting with 5.24.0.dev0. The tested wheels are 5.23.0.dev0.
+This control tests only the isolated producer revert.
+
+Upstream candidate 6a9193deabe4ffcf495726897e3f2e651b8bbead
+PEFT cd9aa480b1a0003fd6cac6ce234425a50cfaca8b
+Linux amd64 | CPython 3.13.13 | torch 2.15.0+cpu | offline
+Image python@sha256:0544e35a04d3d3272a5e180a402065bfa84402bf39431a727f8989e32ffce979
+Lock SHA-256 a0b0ba4f79da6a7fea91eaaafe9e6b33886306be0230096963ee71b110871684
+Fixture peft-internal-testing/tiny-random-OPTForCausalLM at 6dbfc797d40268c2f04755d6dddcb462f6e30d79
+python -m pytest tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] tests/test_cartridge.py::test_cartridge_forward_and_save_load[2]
+
+Each local attempt used a fresh virtual environment and installed the selected wheel.
+Base and candidate wheel hashes match the hosted comparison. The unrelated dependency
+fingerprint matches across all four local attempts. It differs from the hosted one.
+The editable PEFT source roots differ, so cross-environment parity is unconfirmed.
+Two PEFT UserWarnings about the offline vocabulary check were nonfatal on passing runs.
+The local candidate repeat is separate from the single hosted candidate attempt.
+
+Selected local output
+
+Base
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py ca061a8b3b4ab9732456f4ef50b45879035e961e3dbfee74b269a784bf036bbe
+PEFT 0.21.4.dev0 /work/source/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "b638198cde3672168a6b790dec8f0d0e4ffe5054aedfc1a131330da68b528755", "artifact": "b638198cde3672168a6b790dec8f0d0e4ffe5054aedfc1a131330da68b528755", "dependencies": "52a812e7f4acfb8ba1e67891b4f38a02075a5cd945cbca0823157f2d3878d03d"}
+COMMITKIN_TEST_START
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+  /work/source/src/peft/utils/save_and_load.py:364: UserWarning: Could not find a config file in peft-internal-testing/tiny-random-OPTForCausalLM - will assume that the vocabulary was not modified.
+=================== 2 passed, 2 warnings in 61.73s (0:01:01) ===================
+COMMITKIN_RESULTS {"passed": 2, "failures": []}
+
+Candidate
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py 4c09ca3c95317a29728c2b63ac91cb7a830b9f871953fe264c71b636c8afb3b0
+PEFT 0.21.4.dev0 /work/source/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "artifact": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "dependencies": "52a812e7f4acfb8ba1e67891b4f38a02075a5cd945cbca0823157f2d3878d03d"}
+COMMITKIN_TEST_START
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+============================== 2 failed in 58.85s ==============================
+COMMITKIN_RESULTS {"passed": 0, "failures": ["tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.", "tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead."]}
+
+Candidate, second fresh install
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py 4c09ca3c95317a29728c2b63ac91cb7a830b9f871953fe264c71b636c8afb3b0
+PEFT 0.21.4.dev0 /work/source/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "artifact": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "dependencies": "52a812e7f4acfb8ba1e67891b4f38a02075a5cd945cbca0823157f2d3878d03d"}
+COMMITKIN_TEST_START
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+============================== 2 failed in 59.63s ==============================
+COMMITKIN_RESULTS {"passed": 0, "failures": ["tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.", "tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead."]}
+
+Candidate with the isolated OPT input revert
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py 4cbc9630baec9e813ec8bec8a07ca2eda9e6094b136b8bc25f6084223d0fea6a
+PEFT 0.21.4.dev0 /work/source/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "b4d8d0d9de6b980f2a6a92b9b53f1370e19ba820796d256041409cdb0fbb7f3a", "artifact": "b4d8d0d9de6b980f2a6a92b9b53f1370e19ba820796d256041409cdb0fbb7f3a", "dependencies": "52a812e7f4acfb8ba1e67891b4f38a02075a5cd945cbca0823157f2d3878d03d"}
+COMMITKIN_TEST_START
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+  /work/source/src/peft/utils/save_and_load.py:364: UserWarning: Could not find a config file in peft-internal-testing/tiny-random-OPTForCausalLM - will assume that the vocabulary was not modified.
+=================== 2 passed, 2 warnings in 60.53s (0:01:00) ===================
+COMMITKIN_RESULTS {"passed": 2, "failures": []}

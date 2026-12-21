@@ -1,0 +1,77 @@
+Transformers #50585 and PEFT | Hosted Commitkin comparison
+Two original cartridge cases passed on the base and failed on the proposed merge.
+PEFT treats Transformers FutureWarning as an error. Both calls stopped before save.
+GitHub Actions completed successfully and delivered a regression to the App.
+One attempt per side. No hosted retry.
+
+PR https://github.com/commitkin/demo-transformers/pull/1
+App 2043789 | check 157117658709 | completed, failure
+Comparison 01a29a71-79ba-7084-a784-fe31975dc04e
+Execution 01a29a71-79bc-7a6d-9366-cc3d966d3ba0 | regression, candidate_failed
+Job https://github.com/commitkin/demo-peft-transformers/actions/runs/50899982420/job/157117689757
+Workflow attempt 1 | linux/amd64 | runner 0.0.1
+Runner SHA-256 303a24a9cbad059e01d9125a49a9f2644bd1ac4c9e514043e05c713323fd8737
+
+Upstream parent c748111b3bb4d97df452f0fe60e63c480beb6fe6
+Upstream change 6a9193deabe4ffcf495726897e3f2e651b8bbead
+Demo base 921cae540d5da7b1937b03afbe02590254e4b90b
+Demo head 845ab9c13ce2fe744fc7260be07b2b80f754211c
+Proposed merge 51d6f010fe67ce3c594e9db8db1cedb96ecd2902
+Merge parents are the demo base and head, in that order.
+Merge and head tree f37e9b960e68c8a415f57aa9e3c41ff5c615e9b9
+PEFT cd9aa480b1a0003fd6cac6ce234425a50cfaca8b
+Consumer 34f415899709aa876f0be40ba8256735c3dcef0f
+python -m pytest tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] tests/test_cartridge.py::test_cartridge_forward_and_save_load[2]
+
+Preparation
+The reviewed workflow built a CPU image before both offline attempts.
+The reconstructed requirements.txt pins 54 packages with SHA-256 hashes.
+Lock SHA-256 a0b0ba4f79da6a7fea91eaaafe9e6b33886306be0230096963ee71b110871684
+Dockerfile SHA-256 a3b507cb9898e477c9453ebe067952274849a8eaf636234bb6e71c25fba9bb52
+Image sha256:3376e2a76a87cbd75c4305ab19b7ce09dff53f03c5507e364e97e1a7344d8393
+Config sha256:78e0138014e05ce51d43872278fd6b04bc87ca57458de2c958d0800f67db101c
+Fixture and CPU wheel checks from the build
+/opt/commitkin/wheels/torch-2.15.0+cpu-cp313-cp313-manylinux_2_28_x86_64.whl: OK
+/hf/hub/models--peft-internal-testing--tiny-random-OPTForCausalLM/snapshots/6dbfc797d40268c2f04755d6dddcb462f6e30d79/config.json: OK
+/hf/hub/models--peft-internal-testing--tiny-random-OPTForCausalLM/snapshots/6dbfc797d40268c2f04755d6dddcb462f6e30d79/generation_config.json: OK
+/hf/hub/models--peft-internal-testing--tiny-random-OPTForCausalLM/snapshots/6dbfc797d40268c2f04755d6dddcb462f6e30d79/model.safetensors: OK
+
+Selected workflow lines follow. Timestamps and unrelated output are omitted.
+PEFT also emitted two nonfatal UserWarnings during offline saves on the base.
+Its remote vocabulary check was unavailable. The model loaded from the local cache.
+
+Base
+Created wheel for transformers: filename=transformers-5.23.0.dev0-py3-none-any.whl size=14660638 sha256=b638198cde3672168a6b790dec8f0d0e4ffe5054aedfc1a131330da68b528755
+Successfully uninstalled transformers-5.22.0
+Successfully installed transformers-5.23.0.dev0
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py ca061a8b3b4ab9732456f4ef50b45879035e961e3dbfee74b269a784bf036bbe
+PEFT 0.21.4.dev0 /work/commitkin-demo-peft-transformers-34f4158/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "b638198cde3672168a6b790dec8f0d0e4ffe5054aedfc1a131330da68b528755", "artifact": "b638198cde3672168a6b790dec8f0d0e4ffe5054aedfc1a131330da68b528755", "dependencies": "75ec813c88c79684a82de7ab5247fd306a3c3308d2ee6a80a58489d9f10cb04e"}
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+======================== 2 passed, 2 warnings in 57.83s ========================
+COMMITKIN_RESULTS {"passed": 2, "failures": []}
+
+Proposed merge
+Created wheel for transformers: filename=transformers-5.23.0.dev0-py3-none-any.whl size=14681974 sha256=6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d
+Successfully uninstalled transformers-5.22.0
+Successfully installed transformers-5.23.0.dev0
+CPU 2.15.0+cpu False
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/__init__.py cd3038efcb15c7eba3396c60b0277601f8c4c98130a1d199e8aaa471fba2e3ba
+FROM_WHEEL /tmp/commitkin-venv/lib/python3.13/site-packages/transformers/models/opt/modeling_opt.py 4c09ca3c95317a29728c2b63ac91cb7a830b9f871953fe264c71b636c8afb3b0
+PEFT 0.21.4.dev0 /work/commitkin-demo-peft-transformers-34f4158/src/peft/__init__.py
+COMMITKIN_PACKAGE {"installed": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "artifact": "6511c5f5db1d0e2dfce9525b352560f7b626da9395e9dbca514dd50c10be288d", "dependencies": "75ec813c88c79684a82de7ab5247fd306a3c3308d2ee6a80a58489d9f10cb04e"}
+platform linux -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+collected 2 items
+tests/test_cartridge.py:141:
+src/peft/peft_model.py:2377: in forward
+E           FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+tests/test_cartridge.py:141:
+src/peft/peft_model.py:2377: in forward
+E           FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+FAILED tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] - FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.
+============================== 2 failed in 57.96s ==============================
+COMMITKIN_RESULTS {"passed": 0, "failures": ["tests/test_cartridge.py::test_cartridge_forward_and_save_load[0] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead.", "tests/test_cartridge.py::test_cartridge_forward_and_save_load[2] call FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OPTForCausalLM.forward`. Use `cache` instead."]}

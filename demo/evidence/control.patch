@@ -1,0 +1,21 @@
+--- a/src/transformers/models/opt/modeling_opt.py
++++ b/src/transformers/models/opt/modeling_opt.py
+@@ -470,10 +470,9 @@
+     @can_return_tuple
+     @auto_docstring
+-    @deprecate_kwarg("past_key_values", "5.40.0", new_name="cache")
+     def forward(
+         self,
+         input_ids: torch.LongTensor | None = None,
+         attention_mask: torch.Tensor | None = None,
+-        cache: Cache | None = None,
++        past_key_values: Cache | None = None,
+         inputs_embeds: torch.Tensor | None = None,
+         labels: torch.LongTensor | None = None,
+@@ -505,5 +504,5 @@
+             attention_mask=attention_mask,
+             position_ids=position_ids,
+-            cache=cache,
++            cache=past_key_values,
+             inputs_embeds=inputs_embeds,
+             use_cache=use_cache,
